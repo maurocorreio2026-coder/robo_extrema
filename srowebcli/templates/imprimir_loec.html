@@ -1,0 +1,704 @@
+{% extends 'base.html' %}
+
+{% block body %}
+<!-- Variáveis CSS compartilhadas -->
+<style>
+    :root {
+        --navy-900: #0b1b3a;
+        --navy-700: #122a55;
+        --blue-600: #1450c7;
+        --amber-500: #f2a93b;
+        --amber-400: #ffc15e;
+        --bg: #f5f6fa;
+        --surface: #ffffff;
+        --text: #1b2333;
+        --text-muted: #6b7280;
+        --success: #1e9e6b;
+        --danger: #dc3545;
+    }
+
+    body {
+        font-family: 'Roboto', sans-serif;
+        background-color: var(--bg);
+        background-image: radial-gradient(circle at 1px 1px, rgba(11, 27, 58, 0.05) 1px, transparent 0);
+        background-size: 22px 22px;
+        padding-bottom: 60px; /* Espaço para o rodapé fixo */
+    }
+
+    .mono {
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ---------- Cabeçalho ---------- */
+    .header-container {
+        position: relative;
+        border-radius: 16px;
+        overflow: hidden;
+        margin-bottom: 28px;
+        padding: 2.25rem 2rem;
+        background:
+            radial-gradient(circle at 85% 20%, rgba(242, 169, 59, 0.18), transparent 45%),
+            linear-gradient(150deg, var(--navy-900) 0%, var(--navy-700) 100%);
+        color: #fff;
+    }
+
+    .header-container::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+        background-size: 28px 28px;
+        mask-image: radial-gradient(circle at 80% 10%, black, transparent 70%);
+        pointer-events: none;
+    }
+
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.72rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        padding: 6px 12px;
+        border-radius: 999px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #3ddc84;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%   { box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.55); }
+        70%  { box-shadow: 0 0 0 8px rgba(61, 220, 132, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(61, 220, 132, 0); }
+    }
+
+    .page-title {
+        font-family: 'Poppins', sans-serif;
+        color: #fff;
+        font-weight: 700;
+        font-size: 1.6rem;
+        margin: 0.9rem 0 0.35rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .page-subtitle {
+        color: rgba(255, 255, 255, 0.72);
+        font-size: 0.92rem;
+        max-width: 560px;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* ---------- Card do formulário ---------- */
+    .form-container {
+        background-color: var(--surface);
+        border-radius: 14px;
+        box-shadow: 0 10px 30px rgba(11, 27, 58, 0.08);
+        padding: 32px;
+        margin-bottom: 60px;
+    }
+
+    .section-label {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--blue-600);
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .section-label::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #e5e7eb;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        font-weight: 500;
+        margin-bottom: 10px;
+        color: var(--text);
+    }
+
+    .form-control {
+        padding: 12px;
+        border-radius: 6px;
+    }
+
+    .input-group-text {
+        background-color: var(--navy-900);
+        color: white;
+        border: none;
+        font-weight: 500;
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, var(--blue-600), var(--navy-900));
+        color: white;
+        padding: 13px 25px;
+        border-radius: 8px;
+        border: none;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        transition: all 0.25s ease;
+        width: 100%;
+        font-size: 1.05rem;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(20, 80, 199, 0.28);
+        color: white;
+    }
+
+    .btn-logout {
+        background-color: rgba(220, 53, 69, 0.9);
+        color: white;
+        padding: 9px 18px;
+        border-radius: 8px;
+        border: none;
+        font-weight: 500;
+        transition: all 0.25s ease;
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        z-index: 2;
+    }
+
+    .btn-logout:hover {
+        background-color: #c82333;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        color: white;
+    }
+
+    .file-upload {
+        border: 2px dashed #d7dbe3;
+        padding: 22px;
+        text-align: center;
+        border-radius: 8px;
+        background-color: #fafbfc;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .file-upload:hover {
+        border-color: var(--blue-600);
+        background-color: rgba(20, 80, 199, 0.04);
+    }
+
+    .form-control:focus {
+        border-color: var(--blue-600);
+        box-shadow: 0 0 0 0.2rem rgba(20, 80, 199, 0.15);
+    }
+
+    /* Estilos para o modal */
+    .modal-content {
+        border-radius: 12px;
+        border: none;
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, var(--navy-900), var(--navy-700));
+        color: white;
+        border-radius: 12px 12px 0 0;
+    }
+
+    .modal-title {
+        font-weight: 600;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .modal-footer .btn-primary {
+        background-color: var(--blue-600);
+        border: none;
+    }
+
+    /* Estilos para ícones */
+    .form-icon {
+        margin-right: 10px;
+        color: var(--blue-600);
+    }
+
+    .help-icon {
+        font-size: 1.2rem;
+        color: var(--blue-600);
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .help-icon:hover {
+        color: var(--amber-500);
+        transform: scale(1.1);
+    }
+
+    /* Animação para feedback de validação */
+    .was-validated .form-control:valid {
+        animation: validPulse 0.5s;
+    }
+
+    @keyframes validPulse {
+        0% { box-shadow: 0 0 0 0 rgba(30, 158, 107, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(30, 158, 107, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(30, 158, 107, 0); }
+    }
+
+    /* Layout responsivo */
+    @media (max-width: 768px) {
+        .btn-logout {
+            position: static;
+            display: block;
+            margin: 0 0 15px auto;
+            width: fit-content;
+        }
+        .header-container {
+            padding: 1.75rem 1.5rem;
+        }
+    }
+
+    /* ---------- Overlay "robô trabalhando" ---------- */
+    #robotOverlay {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background:
+            radial-gradient(circle at 30% 20%, rgba(242, 169, 59, 0.12), transparent 45%),
+            linear-gradient(150deg, rgba(11, 27, 58, 0.97) 0%, rgba(18, 42, 85, 0.97) 100%);
+        backdrop-filter: blur(2px);
+    }
+
+    #robotOverlay.is-active {
+        display: flex;
+    }
+
+    .robot-overlay-card {
+        text-align: center;
+        color: #fff;
+        max-width: 360px;
+        padding: 0 1.5rem;
+    }
+
+    .robot-spinner {
+        width: 88px;
+        height: 88px;
+        margin: 0 auto 1.75rem;
+        position: relative;
+    }
+
+    .robot-spinner-ring {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 3px solid rgba(255, 255, 255, 0.12);
+        border-top-color: var(--amber-500);
+        animation: spin 1s linear infinite;
+    }
+
+    .robot-spinner-ring::after {
+        content: "";
+        position: absolute;
+        inset: 10px;
+        border-radius: 50%;
+        border: 3px solid rgba(255, 255, 255, 0.08);
+        border-top-color: var(--blue-600);
+        animation: spin 1.6s linear infinite reverse;
+    }
+
+    .robot-spinner-icon {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.7rem;
+        color: var(--amber-400);
+        animation: floaty 2.2s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    @keyframes floaty {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-4px); }
+    }
+
+    .robot-overlay-title {
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+        font-size: 1.15rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .robot-overlay-text {
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.72);
+        margin-bottom: 1.25rem;
+        line-height: 1.5;
+    }
+
+    .robot-overlay-steps {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.72rem;
+        color: rgba(255, 255, 255, 0.55);
+        letter-spacing: 0.03em;
+    }
+
+    .robot-overlay-steps span {
+        display: block;
+        margin-bottom: 4px;
+        opacity: 0.4;
+    }
+
+    .robot-overlay-steps span.is-current {
+        opacity: 1;
+        color: var(--amber-400);
+    }
+</style>
+
+<div class="container mt-4">
+
+    <!-- Header com marca, status e botão de sair -->
+    <div class="header-container">
+        <a href="{% url 'logout' %}" class="btn btn-logout">
+            <i class="fas fa-sign-out-alt me-2"></i> Sair
+        </a>
+
+        <span class="status-pill">
+            <span class="status-dot"></span>
+            Induction Robot Bot
+        </span>
+
+        <h1 class="page-title">
+            <i class="fas fa-print me-2"></i>
+            Preencha o formulário para indução dos objetos
+        </h1>
+        <p class="page-subtitle">
+            Envie a planilha de objetos, informe o distrito e deixe o robô cuidar da impressão da LOEC
+            automaticamente.
+        </p>
+    </div>
+
+    <!-- Mensagens do sistema -->
+    <div class="text-center mb-4">
+        {% include 'parciais/_messages.html' %}
+    </div>
+
+    <!-- Formulário em card moderno -->
+    <div class="form-container">
+        <form method="POST" action="{% url 'imprimir_loec' %}"
+              enctype="multipart/form-data" class="needs-validation" novalidate>
+            {% csrf_token %}
+
+            <div class="section-label"><i class="fas fa-id-badge"></i> Identificação</div>
+
+            <!-- Matrícula -->
+            <div class="form-group">
+                <label for="matriculaInput" class="form-label">Matrícula</label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="fas fa-user"></i>
+                    </span>
+                    <input type="text" name="matricula" id="matriculaInput"
+                           class="form-control" placeholder="Digite sua matrícula" value="{{usuario}}" required >
+                    <button type="button" class="btn btn-outline-secondary"
+                            data-bs-toggle="tooltip" data-bs-placement="top"
+                            title="Informe sua matrícula dos Correios">
+                        <i class="fas fa-question-circle"></i>
+                    </button>
+                </div>
+                <div class="invalid-feedback">
+                    Por favor, insira sua matrícula.
+                </div>
+            </div>
+
+            <!-- Senha -->
+            <div class="form-group">
+                <label for="senhaInput" class="form-label">Senha</label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="fas fa-lock"></i>
+                    </span>
+                    <input type="password" name="senha" id="senhaInput"
+                           class="form-control" placeholder="Digite sua senha de rede" value="{{senha}}" required >
+                    <span class="input-group-text eye-icon" onclick="togglePassword()">
+                        <i class="fas fa-eye-slash" id="hide-eye"></i>
+                        <i class="fas fa-eye d-none" id="show-eye"></i>
+                    </span>
+                </div>
+                <div class="invalid-feedback">
+                    Por favor, insira sua senha de rede.
+                </div>
+            </div>
+
+            <div class="section-label"><i class="fas fa-file-excel"></i> Planilha de objetos</div>
+
+            <!-- Upload de arquivo -->
+            <div class="form-group">
+                <label for="formFileLg" class="form-label">Arquivo da Planilha</label>
+                <div class="file-upload">
+                    <div class="upload-default-content mb-3">
+                        <i class="fas fa-file-excel fs-3 text-success mb-2"></i>
+                        <p class="mb-2">Selecione ou arraste a planilha de objetos</p>
+                    </div>
+                    <div class="selected-file-info" style="display: none;">
+                        <!-- Conteúdo preenchido via JavaScript quando um arquivo for selecionado -->
+                    </div>
+                    <input class="form-control" name="nome_planilha" id="formFileLg" type="file" required>
+                </div>
+                <div class="invalid-feedback">
+                    Por favor, selecione o arquivo para envio dos objetos para o SROWeb.
+                </div>
+                <div class="form-text mt-2">
+                    <i class="fas fa-info-circle"></i>
+                    Formatos suportados: XLS, XLSX, CSV
+                    <a href="#" class="ms-2" data-bs-toggle="modal" data-bs-target="#ajudaModal">
+                        Precisa de ajuda?
+                    </a>
+                </div>
+            </div>
+
+            <div class="section-label"><i class="fas fa-map-marker-alt"></i> Localização</div>
+
+            <!-- Distrito -->
+            <div class="form-group">
+                <label for="distritoInput" class="form-label">Distrito</label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </span>
+                    <input type="text" name="distrito" id="distritoInput"
+                           class="form-control" placeholder="Informe o distrito para impressão da LOEC" required>
+                </div>
+                <div class="invalid-feedback">
+                    Por favor, informe o distrito para impressão da LOEC.
+                </div>
+            </div>
+
+            <!-- Botões de ação -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <button type="submit" class="btn-submit" id="btnImprimirLoec">
+                        <i class="fas fa-print me-2"></i> Imprimir LOEC
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Overlay "robô trabalhando" -->
+<div id="robotOverlay">
+    <div class="robot-overlay-card">
+        <div class="robot-spinner">
+            <div class="robot-spinner-ring"></div>
+            <div class="robot-spinner-icon"><i class="bi bi-robot"></i></div>
+        </div>
+        <div class="robot-overlay-title">O robô está trabalhando...</div>
+        <p class="robot-overlay-text">
+            Não feche nem atualize esta página. Isso pode levar alguns minutos,
+            dependendo da quantidade de objetos na planilha.
+        </p>
+        <div class="robot-overlay-steps">
+            <span class="is-current">&gt; lendo planilha e autenticando</span>
+            <span>&gt; localizando distrito informado</span>
+            <span>&gt; gerando e imprimindo a LOEC</span>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Ajuda -->
+<div class="modal fade" id="ajudaModal" tabindex="-1" aria-labelledby="ajudaModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ajudaModalLabel">
+                    <i class="fas fa-question-circle me-2"></i>
+                    Ajuda para Impressão de LOEC
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12 mb-4">
+                        <h5><i class="fas fa-info-circle text-primary me-2"></i> Formato da Planilha</h5>
+                        <p>
+                            A planilha deve conter os seguintes dados estruturados:
+                        </p>
+                        <ul>
+                            <li>Coluna A: Código de barras do objeto</li>
+                            <li>Coluna B: Nome do destinatário</li>
+                            <li>Coluna C: Endereço completo</li>
+                            <!-- Adicione mais detalhes conforme necessário -->
+                        </ul>
+                    </div>
+
+                    <div class="col-md-12 mb-4">
+                        <h5><i class="fas fa-exclamation-triangle text-warning me-2"></i> Importante</h5>
+                        <p>
+                            Certifique-se de que os dados estejam corretos antes de enviar.
+                            O sistema irá validar automaticamente a planilha e rejeitar
+                            formatos inválidos.
+                        </p>
+                    </div>
+
+                    <div class="col-md-12">
+                        <h5><i class="fas fa-question text-danger me-2"></i> Problemas Comuns</h5>
+                        <ul>
+                            <li>Verifique se a planilha está no formato correto (XLS, XLSX ou CSV)</li>
+                            <li>Certifique-se de que todos os campos obrigatórios estão preenchidos</li>
+                            <li>Em caso de erros persistentes, entre em contato com o suporte técnico</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendi</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Inserindo o rodapé -->
+{% include 'rodape.html' %}
+
+<!-- Scripts -->
+<script>
+    // Inicialização de tooltips do Bootstrap
+var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+    return new bootstrap.Tooltip(tooltipTriggerEl)
+})
+
+// Função para mostrar/ocultar senha
+function togglePassword() {
+    const senhaInput = document.getElementById("senhaInput");
+    const hideEye = document.getElementById("hide-eye");
+    const showEye = document.getElementById("show-eye");
+
+    if (senhaInput.type === "password") {
+        senhaInput.type = "text";
+        hideEye.classList.add("d-none");
+        showEye.classList.remove("d-none");
+    } else {
+        senhaInput.type = "password";
+        hideEye.classList.remove("d-none");
+        showEye.classList.add("d-none");
+    }
+}
+
+// Validação de formulário do Bootstrap + overlay do robô
+(function() {
+    'use strict';
+    const forms = document.querySelectorAll('.needs-validation');
+    const overlay = document.getElementById('robotOverlay');
+    const btnGerar = document.getElementById('btnImprimirLoec');
+    const overlaySteps = overlay ? overlay.querySelectorAll('.robot-overlay-steps span') : [];
+
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+                form.classList.add('was-validated');
+                return;
+            }
+
+            form.classList.add('was-validated');
+
+            // Formulário válido: mostra o overlay de "robô trabalhando"
+            if (overlay) {
+                overlay.classList.add('is-active');
+            }
+            if (btnGerar) {
+                btnGerar.disabled = true;
+                btnGerar.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Imprimindo LOEC...';
+            }
+
+            // Alterna a etapa em destaque, só como indicação visual de progresso
+            let stepIndex = 0;
+            if (overlaySteps.length) {
+                setInterval(() => {
+                    overlaySteps.forEach(s => s.classList.remove('is-current'));
+                    stepIndex = (stepIndex + 1) % overlaySteps.length;
+                    overlaySteps[stepIndex].classList.add('is-current');
+                }, 4000);
+            }
+        }, false);
+    });
+})();
+
+// Melhoria na interação com upload de arquivo
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('formFileLg');
+    const fileUploadContainer = document.querySelector('.file-upload');
+
+    if (fileInput && fileUploadContainer) {
+        const fileNameDisplay = document.createElement('div');
+        fileNameDisplay.className = 'selected-file-info';
+        fileNameDisplay.style.display = 'none';
+        fileUploadContainer.appendChild(fileNameDisplay);
+
+        fileInput.addEventListener('change', function(e) {
+            const fileName = this.files[0]?.name;
+
+            if (fileName) {
+                fileNameDisplay.innerHTML = `
+                    <div class="mb-3">
+                        <i class="fas fa-check-circle fs-3 text-success mb-2"></i>
+                        <p class="mb-2">${fileName}</p>
+                        <small class="text-muted">Clique novamente para alterar</small>
+                    </div>
+                `;
+
+                Array.from(fileUploadContainer.children).forEach(child => {
+                    if (child !== fileInput && child !== fileNameDisplay) {
+                        child.style.display = 'none';
+                    }
+                });
+
+                fileNameDisplay.style.display = 'block';
+            } else {
+                fileNameDisplay.style.display = 'none';
+                Array.from(fileUploadContainer.children).forEach(child => {
+                    if (child !== fileInput && child !== fileNameDisplay) {
+                        child.style.display = '';
+                    }
+                });
+            }
+        });
+
+        fileUploadContainer.addEventListener('click', function(e) {
+            if (e.target !== fileInput) {
+                fileInput.click();
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,456 @@
+{% extends 'base.html' %}
+
+{% block body %}
+<!-- Variáveis CSS compartilhadas -->
+<style>
+    :root {
+        --correios-blue: #003087;
+        --correios-yellow: #FFCC00;
+    }
+
+    body {
+        font-family: 'Roboto', sans-serif;
+        background-color: #f8f9fa;
+        padding-bottom: 60px; /* Espaço para o rodapé fixo */
+    }
+
+    .header-container {
+        text-align: center;
+        margin-bottom: 20px;
+        position: relative;
+    }
+
+    .logo-correios {
+        max-width: 200px;
+        height: auto;
+        margin-bottom: 20px;
+    }
+
+    .page-title {
+        color: var(--correios-blue);
+        font-weight: 700;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .form-container {
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+        margin-bottom: 60px;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        font-weight: 500;
+        margin-bottom: 10px;
+    }
+
+    .form-control {
+        padding: 12px;
+        border-radius: 4px;
+    }
+
+    .input-group-text {
+        background-color: var(--correios-blue);
+        color: white;
+        border: none;
+        font-weight: 500;
+    }
+
+    .btn-submit {
+        background-color: var(--correios-blue);
+        color: white;
+        padding: 12px 25px;
+        border-radius: 4px;
+        border: none;
+        font-weight: 500;
+        transition: all 0.3s;
+        width: 100%;
+        font-size: 1.1rem;
+    }
+
+    .btn-submit:hover {
+        background-color: #002266;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-logout {
+        background-color: #dc3545;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 4px;
+        border: none;
+        font-weight: 500;
+        transition: all 0.3s;
+        position: absolute;
+        top: 20px;
+        right: 20px;
+    }
+
+    .btn-logout:hover {
+        background-color: #c82333;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .file-upload {
+        border: 2px dashed #dee2e6;
+        padding: 20px;
+        text-align: center;
+        border-radius: 4px;
+        background-color: #f8f9fa;
+        transition: all 0.3s ease;
+    }
+
+    .file-upload:hover {
+        border-color: var(--correios-blue);
+        background-color: rgba(0, 48, 135, 0.05);
+    }
+
+    .form-control:focus {
+        border-color: var(--correios-blue);
+        box-shadow: 0 0 0 0.25rem rgba(0, 48, 135, 0.25);
+    }
+
+    /* Estilos para o modal */
+    .modal-content {
+        border-radius: 8px;
+        border: none;
+    }
+
+    .modal-header {
+        background-color: var(--correios-blue);
+        color: white;
+        border-radius: 8px 8px 0 0;
+    }
+
+    .modal-title {
+        font-weight: 600;
+    }
+
+    .modal-footer .btn-primary {
+        background-color: var(--correios-blue);
+        border: none;
+    }
+
+    /* Estilos para ícones */
+    .form-icon {
+        margin-right: 10px;
+        color: var(--correios-blue);
+    }
+
+    .help-icon {
+        font-size: 1.2rem;
+        color: var(--correios-blue);
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .help-icon:hover {
+        color: var(--correios-yellow);
+        transform: scale(1.1);
+    }
+
+    /* Animação para feedback de validação */
+    .was-validated .form-control:valid {
+        animation: validPulse 0.5s;
+    }
+
+    @keyframes validPulse {
+        0% { box-shadow: 0 0 0 0 rgba(0, 128, 0, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(0, 128, 0, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(0, 128, 0, 0); }
+    }
+
+    /* Layout responsivo */
+    @media (max-width: 768px) {
+        .btn-logout {
+            position: static;
+            display: block;
+            margin: 15px auto;
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container mt-4">
+    <!-- Botão de Sair (Logout) -->
+    <a href="{% url 'logout' %}" class="btn btn-logout">
+        <i class="fas fa-sign-out-alt me-2"></i> Sair
+    </a>
+
+    <!-- Header com logo e título -->
+    <div class="header-container">
+        <h1 class="page-title">
+            <i class="fas fa-print me-2"></i>
+            PREENCHA O FORMULÁRIO PARA INDUÇÃO DOS OBJETOS
+        </h1>
+    </div>
+
+    <!-- Mensagens do sistema -->
+    <div class="text-center mb-4">
+        {% include 'parciais/_messages.html' %}
+    </div>
+
+    <!-- Formulário em card moderno -->
+    <div class="form-container">
+        <form method="POST" action="{% url 'imprimir_loec' %}"
+              enctype="multipart/form-data" class="needs-validation" novalidate>
+            {% csrf_token %}
+
+            <!-- Matrícula -->
+            <div class="form-group">
+                <label for="matriculaInput" class="form-label">Matrícula</label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="fas fa-user"></i>
+                    </span>
+                    <input type="text" name="matricula" id="matriculaInput"
+                           class="form-control" placeholder="Digite sua matrícula" value="{{usuario}}" required >
+                    <button type="button" class="btn btn-outline-secondary"
+                            data-bs-toggle="tooltip" data-bs-placement="top"
+                            title="Informe sua matrícula dos Correios">
+                        <i class="fas fa-question-circle"></i>
+                    </button>
+                </div>
+                <div class="invalid-feedback">
+                    Por favor, insira sua matrícula.
+                </div>
+            </div>
+
+            <!-- Senha -->
+            <div class="form-group">
+                <label for="senhaInput" class="form-label">Senha</label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="fas fa-lock"></i>
+                    </span>
+                    <input type="password" name="senha" id="senhaInput"
+                           class="form-control" placeholder="Digite sua senha de rede" value="{{senha}}" required >
+                    <span class="input-group-text eye-icon" onclick="togglePassword()">
+                        <i class="fas fa-eye-slash" id="hide-eye"></i>
+                        <i class="fas fa-eye d-none" id="show-eye"></i>
+                    </span>
+                </div>
+                <div class="invalid-feedback">
+                    Por favor, insira sua senha de rede.
+                </div>
+            </div>
+
+           
+            <!-- Upload de arquivo - Estrutura HTML corrigida -->
+            <div class="form-group">
+                <label for="formFileLg" class="form-label">Arquivo da Planilha</label>
+                <div class="file-upload">
+                    <div class="upload-default-content mb-3">
+                        <i class="fas fa-file-excel fs-3 text-success mb-2"></i>
+                        <p class="mb-2">Selecione ou arraste a planilha de objetos</p>
+                    </div>
+                    <div class="selected-file-info" style="display: none;">
+                        <!-- Conteúdo preenchido via JavaScript quando um arquivo for selecionado -->
+                    </div>
+                    <input class="form-control" name="nome_planilha" id="formFileLg" type="file" required>
+                </div>
+                <div class="invalid-feedback">
+                    Por favor, selecione o arquivo para envio dos objetos para o SROWeb.
+                </div>
+                <div class="form-text mt-2">
+                    <i class="fas fa-info-circle"></i>
+                    Formatos suportados: XLS, XLSX, CSV
+                    <a href="#" class="ms-2" data-bs-toggle="modal" data-bs-target="#ajudaModal">
+                        Precisa de ajuda?
+                    </a>
+                </div>
+            </div>
+
+            <!-- Distrito -->
+            <div class="form-group">
+                <label for="distritoInput" class="form-label">Distrito</label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </span>
+                    <input type="text" name="distrito" id="distritoInput"
+                           class="form-control" placeholder="Informe o distrito para impressão da LOEC" required>
+                </div>
+                <div class="invalid-feedback">
+                    Por favor, informe o distrito para impressão da LOEC.
+                </div>
+            </div>
+
+            <!-- Botões de ação -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-print me-2"></i> Imprimir LOEC
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal de Ajuda -->
+<div class="modal fade" id="ajudaModal" tabindex="-1" aria-labelledby="ajudaModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ajudaModalLabel">
+                    <i class="fas fa-question-circle me-2"></i>
+                    Ajuda para Impressão de LOEC
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12 mb-4">
+                        <h5><i class="fas fa-info-circle text-primary me-2"></i> Formato da Planilha</h5>
+                        <p>
+                            A planilha deve conter os seguintes dados estruturados:
+                        </p>
+                        <ul>
+                            <li>Coluna A: Código de barras do objeto</li>
+                            <li>Coluna B: Nome do destinatário</li>
+                            <li>Coluna C: Endereço completo</li>
+                            <!-- Adicione mais detalhes conforme necessário -->
+                        </ul>
+                    </div>
+
+                    <div class="col-md-12 mb-4">
+                        <h5><i class="fas fa-exclamation-triangle text-warning me-2"></i> Importante</h5>
+                        <p>
+                            Certifique-se de que os dados estejam corretos antes de enviar.
+                            O sistema irá validar automaticamente a planilha e rejeitar
+                            formatos inválidos.
+                        </p>
+                    </div>
+
+                    <div class="col-md-12">
+                        <h5><i class="fas fa-question text-danger me-2"></i> Problemas Comuns</h5>
+                        <ul>
+                            <li>Verifique se a planilha está no formato correto (XLS, XLSX ou CSV)</li>
+                            <li>Certifique-se de que todos os campos obrigatórios estão preenchidos</li>
+                            <li>Em caso de erros persistentes, entre em contato com o suporte técnico</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendi</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Inserindo o rodapé -->
+{% include 'rodape.html' %}
+
+<!-- Scripts -->
+<script>
+    // Inicialização de tooltips do Bootstrap
+var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+    return new bootstrap.Tooltip(tooltipTriggerEl)
+})
+
+// Função para mostrar/ocultar senha
+function togglePassword() {
+    const senhaInput = document.getElementById("senhaInput");
+    const hideEye = document.getElementById("hide-eye");
+    const showEye = document.getElementById("show-eye");
+
+    if (senhaInput.type === "password") {
+        senhaInput.type = "text";
+        hideEye.classList.add("d-none");
+        showEye.classList.remove("d-none");
+    } else {
+        senhaInput.type = "password";
+        hideEye.classList.remove("d-none");
+        showEye.classList.add("d-none");
+    }
+}
+
+// Validação de formulário do Bootstrap
+(function() {
+    'use strict';
+    const forms = document.querySelectorAll('.needs-validation');
+
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+
+            form.classList.add('was-validated');
+        }, false);
+    });
+})();
+
+// Melhoria na interação com upload de arquivo - CÓDIGO CORRIGIDO
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('formFileLg');
+    const fileUploadContainer = document.querySelector('.file-upload');
+    
+    if (fileInput && fileUploadContainer) {
+        // Criar o elemento para exibir o nome do arquivo selecionado
+        const fileNameDisplay = document.createElement('div');
+        fileNameDisplay.className = 'selected-file-info';
+        fileNameDisplay.style.display = 'none';
+        fileUploadContainer.appendChild(fileNameDisplay);
+        
+        // Manter o conteúdo original para restaurar quando necessário
+        const originalContent = fileUploadContainer.innerHTML;
+        
+        // Evento quando um arquivo é selecionado
+        fileInput.addEventListener('change', function(e) {
+            const fileName = this.files[0]?.name;
+            
+            if (fileName) {
+                // Atualizar o display com o nome do arquivo
+                fileNameDisplay.innerHTML = `
+                    <div class="mb-3">
+                        <i class="fas fa-check-circle fs-3 text-success mb-2"></i>
+                        <p class="mb-2">${fileName}</p>
+                        <small class="text-muted">Clique novamente para alterar</small>
+                    </div>
+                `;
+                
+                // Ocultar os elementos originais (exceto o input)
+                Array.from(fileUploadContainer.children).forEach(child => {
+                    if (child !== fileInput && child !== fileNameDisplay) {
+                        child.style.display = 'none';
+                    }
+                });
+                
+                // Mostrar o display com o nome do arquivo
+                fileNameDisplay.style.display = 'block';
+            } else {
+                // Se nenhum arquivo for selecionado, restaurar a visualização original
+                fileNameDisplay.style.display = 'none';
+                Array.from(fileUploadContainer.children).forEach(child => {
+                    if (child !== fileInput && child !== fileNameDisplay) {
+                        child.style.display = '';
+                    }
+                });
+            }
+        });
+        
+        // Permitir que o usuário clique em qualquer lugar do container para selecionar um arquivo
+        fileUploadContainer.addEventListener('click', function(e) {
+            // Evitar que o clique no input cause um clique duplo
+            if (e.target !== fileInput) {
+                fileInput.click();
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

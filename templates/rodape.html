@@ -1,0 +1,88 @@
+<!-- Rodapé Otimizado (Largura Total) -->
+<footer class="footer">
+    <div class="footer-content">
+        <div class="footer-wrapper">
+            <div class="footer-logo">
+                <i class="fas fa-envelope-open-text"></i>
+            </div>
+            <div class="footer-text">
+                <span>Induction Robot System
+                    <a href="mailto:mauroalves@correios.com.br?subject=Dúvidas, sugestões e elogios Induction Robot System&cc=&body="
+                       class="developer-link">
+                        Mauro Alves Ferreira
+                    </a>
+                    - 8.419.566-5
+                </span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<style>
+    .footer {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100vw;
+        z-index: 100;
+        margin: 0;
+        padding: 0;
+    }
+
+    .footer-content {
+        background-color: var(--correios-blue);
+        color: white;
+        padding: 12px 0;
+        box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        margin: 0;
+    }
+
+    .footer-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        margin: 0;
+        padding: 0 15px;
+    }
+
+    .footer-logo {
+        font-size: 1.2rem;
+        color: var(--correios-yellow);
+        margin-right: 12px;
+    }
+
+    .footer-text {
+        font-weight: 500;
+        font-size: 0.95rem;
+        text-align: center;
+    }
+
+    .developer-link {
+        color: white;
+        text-decoration: none;
+        border-bottom: 1px dotted var(--correios-yellow);
+        transition: all 0.3s ease;
+    }
+
+    .developer-link:hover {
+        color: var(--correios-yellow);
+        border-bottom: 1px solid var(--correios-yellow);
+    }
+
+    @media (max-width: 768px) {
+        .footer-text {
+            font-size: 0.8rem;
+        }
+    }
+
+    /* Resets para garantir largura total */
+    html, body {
+        overflow-x: hidden;
+        margin: 0;
+        padding: 0;
+        width: 100%;
+    }
+</style>
